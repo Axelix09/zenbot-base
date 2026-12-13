@@ -69,10 +69,10 @@ export async function loadPlugins() {
   if (!fs.existsSync(PLUGINS_DIR)) fs.mkdirSync(PLUGINS_DIR, { recursive: true })
   const files = getFilesRecursively(PLUGINS_DIR)
   console.log(chalk.bold.blueBright(`\n📦 Cargando ${files.length} plugins...`))
-  for (const fullPath of files) {
+  await Promise.all(files.map((fullPath) => {
     const relPath = path.relative(PLUGINS_DIR, fullPath).replace(/\\/g, '/')
-    await loadPlugin(relPath, true)
-  }
+    return loadPlugin(relPath, true)
+  }))
   console.log(chalk.bold.greenBright('✅ Plugins listos.\n'))
 }
 
